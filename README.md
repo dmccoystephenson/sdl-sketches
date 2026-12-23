@@ -18,6 +18,8 @@ The sketches themselves live in their own repositories; this repository vendors 
 
 The first page lists the three sketches, and each sketch's page links to the other two. On a keyboard the arrow keys work as in the desktop programs. On a phone or tablet, on-screen buttons appear under the sketch: an eight-way pad for Controllable Rectangle (the corners move diagonally) and Grow / Shrink buttons for Rectangle Changing Size; hold one to keep going, or tap it for a short step (activating one from a keyboard or a screen reader also gives a short step). Bouncing Rectangle needs no input; a Pause button under it stops it where it is and starts it again, and it starts paused when the device asks for reduced motion (`prefers-reduced-motion: reduce`).
 
+Each sketch's page announces the first time it is worked (`moved-square`, `resized-square`, `paused-bounce`) as an `arcade:reached` event, which only arcade listens for (`test/milestones.cjs`).
+
 ## Building
 Install and activate the [Emscripten SDK](https://emscripten.org/docs/getting_started/downloads.html) (the workflow uses 6.0.10), then:
 
