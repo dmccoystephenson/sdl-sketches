@@ -21,6 +21,8 @@ jobs:
           version: 6.0.10
       - name: Build (web/build.sh)
         run: web/build.sh
+      - name: Check the arcade milestones (test/milestones.cjs)
+        run: node test/milestones.cjs
       - name: Check the pages, scripts and modules exist
         run: |
           # trace each check, so the log shows which one failed

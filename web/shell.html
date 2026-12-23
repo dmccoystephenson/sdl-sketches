@@ -112,6 +112,24 @@
     if (link.dataset.slug === sketch) { link.setAttribute('aria-current', 'page'); }
   });
 
+  // Arcade milestones: each sketch announces the first time a visitor works it. Nothing
+  // outside the arcade listens. (test/milestones.cjs runs this block.)
+  // BEGIN milestones
+  var running = false, announced = {};
+  function reached(id) {
+    try {
+      if (!running || announced[id]) return;
+      announced[id] = true;
+      window.dispatchEvent(new CustomEvent('arcade:reached', { detail: id }));
+    } catch (e) {}
+  }
+  // The on-screen buttons send key events too, so this hears them as well as a keyboard.
+  window.addEventListener('keydown', function (e) {
+    if (sketch === 'controllable-rectangle' && /^Arrow(Up|Down|Left|Right)$/.test(e.key)) reached('moved-square');
+    if (sketch === 'rectangle-changing-size' && /^Arrow(Up|Down)$/.test(e.key)) reached('resized-square');
+  });
+  // END milestones
+
   var statusEl = document.getElementById('status');
   var Module = {
     canvas: document.getElementById('canvas'),
@@ -121,7 +139,7 @@
     monitorRunDependencies: function (left) {
       statusEl.textContent = left ? 'Loading…' : '';
     },
-    onRuntimeInitialized: function () { statusEl.textContent = ''; }
+    onRuntimeInitialized: function () { statusEl.textContent = ''; running = true; }
   };
   // A <script> that cannot be fetched reports an error that does not bubble, so this listens
   // in the capture phase; a rejected promise never fires 'error' at all.
@@ -141,7 +159,10 @@
   if (getComputedStyle(pauseButton).display !== 'none') {
     setPaused(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   }
-  pauseButton.addEventListener('click', function () { setPaused(!Module['sketchPaused']); });
+  pauseButton.addEventListener('click', function () {
+    setPaused(!Module['sketchPaused']);
+    reached('paused-bounce');
+  });
 
   // The on-screen buttons send the same key events the keyboard does, so the sketch reads
   // them exactly as it reads the arrow keys (SDL_GetKeyboardState).
